@@ -38,7 +38,7 @@ namespace WinFormsApp1
 
         private void button1_Click(object sender, EventArgs e)
         {
-            if (int.Parse(n_textbox.Text) != 0)
+            if (n_textbox.Text != "0" && n_textbox.Text != string.Empty)
             {
 
 
@@ -83,31 +83,51 @@ namespace WinFormsApp1
                     Queue<Person> peopleOld = new Queue<Person>();
                     while (!sr.EndOfStream)
                     {
+                        
                         string[] strings = sr.ReadLine().Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                        Person person = new Person(strings[0], strings[1], strings[2], int.Parse(strings[3]), int.Parse(strings[4]));
 
-                        if (person.Age < 40)
+                        int.TryParse(strings[3], out int result1);
+                        int.TryParse(strings[4], out int result2);
+
+                        if (result1 != 0 && result2 != 0)
                         {
-                            peopleYoung.Enqueue(person);
+                            Person person = new Person(strings[0], strings[1], strings[2], result1, result2);
+
+                            if (person.Age < 40)
+                            {
+                                peopleYoung.Enqueue(person);
+                            }
+                            else
+                            {
+                                peopleOld.Enqueue(person);
+                            }
+
+
+
                         }
-                        else
+
+                        if (peopleYoung.Count > 0)
                         {
-                            peopleOld.Enqueue(person);
+                            for (int i = 0; i <= peopleYoung.Count; i++)
+                            {
+                                Person person = peopleYoung.Dequeue();
+                                listBox2.Items.Add($"{person.Name} {person.Surname} {person.Patronymic}. Возраст: {person.Age}; Вес: {person.Weight}");
+                            }
                         }
+                        if (peopleOld.Count > 0)
+                        {
+                            for (int i = 0; i <= peopleOld.Count; i++)
+                            {
+                                Person person = peopleOld.Dequeue();
+                                listBox2.Items.Add($"{person.Name} {person.Surname} {person.Patronymic}. Возраст: {person.Age}; Вес: {person.Weight}");
+                            }
+                        }
+
                     }
 
-                    for (int i = 0; i <= peopleYoung.Count; i++)
-                    {
-                        Person person = peopleYoung.Dequeue();
-                        listBox2.Items.Add($"{person.Name} {person.Surname} {person.Patronymic}. Возраст: {person.Age}; Вес: {person.Weight}");
-                    }
-
-                    for (int i = 0; i <= peopleOld.Count; i++)
-                    {
-                        Person person = peopleOld.Dequeue();
-                        listBox2.Items.Add($"{person.Name} {person.Surname} {person.Patronymic}. Возраст: {person.Age}; Вес: {person.Weight}");
-                    }
-
+                    
+                        
+                    
 
 
 
@@ -130,16 +150,30 @@ namespace WinFormsApp1
 
                 Queue<Person> queue = new Queue<Person>();
 
-                for (int i = 0; i < fio.Length; i++)
+                 for (int i = 0; i < fio.Length; i++)
                 {
+                    Person person = new Person("", "", "", 0, 0);
+
                     string[] newFio = fio[i].Split(' ');
                     string[] newData = data[i].Split(' ');
-                    Person person = new Person(newFio[0], newFio[1], newFio[2], int.Parse(newData[0]), int.Parse(newData[1]));
-                    queue.Enqueue(person);
+                    person.Name = newFio[0];
+                    person.Surname = newFio[1];
+                    person.Patronymic = newFio[2];
+                    
+                    int.TryParse(newData[0], out int result1);
+                    int.TryParse(newData[1], out int result2);
+
+                    if (result1 != 0 && result2 != 0)
+                    {
+                        person.Age = Convert.ToInt32(newData[0]);
+                        person.Weight = Convert.ToInt32(newData[1]);
+
+                        queue.Enqueue(person);
+                    }
                 }
 
                 List<Person> ListPeople = queue.ToList();
-                var groups = ListPeople.GroupBy(x => x.Surname[0]).OrderBy(x => x.Key);
+                var groups = queue.GroupBy(x => x.Surname.StartsWith(x.Surname[0]));
 
                 foreach (var group in groups)
                 {
